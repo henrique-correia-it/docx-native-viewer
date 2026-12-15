@@ -1,0 +1,58 @@
+name: Release
+
+# Every push to main: test, package, attach the .vsix to a GitHub Release and publish to the VS Code
+# Marketplace via Trusted Publishing (OIDC, no stored token: policy "Release workflow" in the Marketplace
+# publisher's "Trusted Publishing" tab). VS Code then updates installed copies on its own.
+# Version: MAJOR.MINOR from package.json; patch = next free one after the existing vMAJOR.MINOR.* tags
+# (never below package.json's own patch). Bump package.json to 1.1.0 and the next push ships 1.1.0.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Test
+        run: npm test
+
+      - name: Set version
+        run: |
+          git fetch --tags --force --quiet
+          PKG=$(node -p "require('./package.json').version")
+          BASE="${PKG%.*}"
+          PATCH="${PKG##*.}"
+          LAST=$(git tag -l "v$BASE.*" | sed "s/^v$BASE\.//" | grep -E '^[0-9]+$' | sort -n | tail -1)
+          if [ -n "$LAST" ] && [ $((LAST + 1)) -gt "$PATCH" ]; then PATCH=$((LAST + 1)); fi
+          VERSION="$BASE.$PATCH"
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Package
+        run: npx --yes @vscode/vsce@4 package --no-dependencies -o "docx-native-viewer-$VERSION.vsix"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git log -1 --pretty=%B > notes.md
+          gh release create "v$VERSION" "docx-native-viewer-$VERSION.vsix" \
+            --title "v$VERSION" --notes-file notes.md --target "$GITHUB_SHA" --latest
+
+      - name: Publish to VS Code Marketplace
+        run: npx --yes @vscode/vsce@4 publish --oidc --no-dependencies --packagePath "docx-native-viewer-$VERSION.vsix"
