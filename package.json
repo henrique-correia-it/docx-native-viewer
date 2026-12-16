@@ -2,7 +2,7 @@
   "name": "docx-native-viewer",
   "displayName": "Word Native Viewer",
   "description": "Open Word documents (.docx) right inside VS Code laid out like Word: pages, headers and footers, styles, lists, tables, images, shapes, footnotes, comments and equations. Live updates as the file changes. No Office required.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "henrique-correia-it",
   "icon": "media/icon.png",
   "galleryBanner": {
