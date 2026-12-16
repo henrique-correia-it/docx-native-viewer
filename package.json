@@ -1,0 +1,137 @@
+{
+  "name": "docx-native-viewer",
+  "displayName": "Word Native Viewer",
+  "description": "Open Word documents (.docx) right inside VS Code laid out like Word: pages, headers and footers, styles, lists, tables, images, shapes, footnotes, comments and equations. Live updates as the file changes. No Office required.",
+  "version": "1.0.0",
+  "publisher": "henrique-correia-it",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1B1F24",
+    "theme": "dark"
+  },
+  "license": "MIT",
+  "keywords": [
+    "docx",
+    "word",
+    "document",
+    "viewer",
+    "preview",
+    "docm",
+    "dotx",
+    "live-reload"
+  ],
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "activationEvents": [
+    "onCustomEditor:docxNativeViewer.editor"
+  ],
+  "main": "./extension.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "python scripts/build_vsix.py"
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "docxNativeViewer.editor",
+        "displayName": "%customEditor.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.docx"
+          },
+          {
+            "filenamePattern": "*.docm"
+          },
+          {
+            "filenamePattern": "*.dotx"
+          },
+          {
+            "filenamePattern": "*.dotm"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "docxNativeViewer.openInWord",
+        "title": "%command.openInWord.title%",
+        "category": "%command.category%",
+        "icon": "$(link-external)"
+      }
+    ],
+    "configuration": {
+      "title": "%config.title%",
+      "properties": {
+        "docxNativeViewer.autoReload": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.autoReload%"
+        },
+        "docxNativeViewer.highlightChanges": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.highlightChanges%"
+        },
+        "docxNativeViewer.language": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "en",
+            "zh",
+            "es",
+            "pt",
+            "fr",
+            "de",
+            "ja",
+            "ko",
+            "ru",
+            "it"
+          ],
+          "enumItemLabels": [
+            "Automatic (VS Code)",
+            "English",
+            "中文 (简体)",
+            "Español",
+            "Português",
+            "Français",
+            "Deutsch",
+            "日本語",
+            "한국어",
+            "Русский",
+            "Italiano"
+          ],
+          "description": "%config.language%"
+        }
+      }
+    },
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "docxNativeViewer.openInWord",
+          "when": "resourceExtname =~ /^\\.(docx|docm|dotx|dotm)$/i",
+          "group": "navigation@90"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "docxNativeViewer.openInWord",
+          "when": "activeCustomEditorId == 'docxNativeViewer.editor'",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "docxNativeViewer.openInWord",
+          "when": "activeCustomEditorId == 'docxNativeViewer.editor' || resourceExtname =~ /^\\.(docx|docm|dotx|dotm)$/i"
+        }
+      ]
+    }
+  }
+}

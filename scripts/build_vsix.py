@@ -1,4 +1,4 @@
-"""Build a clean standalone .vsix package for Excel Native Viewer."""
+"""Build a clean standalone .vsix package for Word Native Viewer."""
 
 import json
 import os

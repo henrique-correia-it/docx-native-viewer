@@ -65,8 +65,8 @@ function writeZip(entries) {
   return Buffer.concat([...locals, cd, eocd]);
 }
 
-/** Re-zips a .pptx buffer after applying `mutate(name, data) -> Buffer|undefined` to each entry. */
-function rewritePptx(buf, mutate) {
+/** Re-zips an Office (ZIP) buffer after applying `mutate(name, data) -> Buffer|undefined` to each entry. */
+function rewriteZip(buf, mutate) {
   const files = parseZip(buf);
   const entries = [];
   for (const name of files.keys()) {
@@ -77,4 +77,30 @@ function rewritePptx(buf, mutate) {
   return writeZip(entries);
 }
 
-module.exports = { writeZip, rewritePptx, crc32 };
+const W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"';
+
+/**
+ * Minimal .docx: body XML (inside w:body) plus optional styles / numbering / footnotes parts.
+ * @param {{ body: string, styles?: string, numbering?: string, footnotes?: string, rels?: string }} parts
+ */
+function makeDocx({ body, styles, numbering, footnotes, rels = '' }) {
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const docRels = [
+    styles ? `<Relationship Id="rSt" Type="${R}/styles" Target="styles.xml"/>` : '',
+    numbering ? `<Relationship Id="rNum" Type="${R}/numbering" Target="numbering.xml"/>` : '',
+    footnotes ? `<Relationship Id="rFn" Type="${R}/footnotes" Target="footnotes.xml"/>` : '',
+    rels,
+  ].join('');
+  const entries = [
+    { name: '[Content_Types].xml', data: Buffer.from('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>') },
+    { name: '_rels/.rels', data: Buffer.from(`<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`) },
+    { name: 'word/document.xml', data: Buffer.from(`<?xml version="1.0"?><w:document ${W_NS}><w:body>${body}</w:body></w:document>`) },
+    { name: 'word/_rels/document.xml.rels', data: Buffer.from(`<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${docRels}</Relationships>`) },
+  ];
+  if (styles) entries.push({ name: 'word/styles.xml', data: Buffer.from(`<?xml version="1.0"?><w:styles ${W_NS}>${styles}</w:styles>`) });
+  if (numbering) entries.push({ name: 'word/numbering.xml', data: Buffer.from(`<?xml version="1.0"?><w:numbering ${W_NS}>${numbering}</w:numbering>`) });
+  if (footnotes) entries.push({ name: 'word/footnotes.xml', data: Buffer.from(`<?xml version="1.0"?><w:footnotes ${W_NS}>${footnotes}</w:footnotes>`) });
+  return writeZip(entries);
+}
+
+module.exports = { writeZip, rewriteZip, makeDocx, crc32 };

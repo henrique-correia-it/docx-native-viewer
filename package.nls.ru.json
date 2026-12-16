@@ -1,0 +1,9 @@
+{
+  "command.openInWord.title": "Открыть документ в Word",
+  "command.category": "Word",
+  "customEditor.displayName": "Word Native Viewer",
+  "config.title": "Word Native Viewer",
+  "config.autoReload": "Перерисовывать документ в реальном времени, когда файл меняется на диске (например, при сохранении в Word, скриптом или ИИ-агентом).",
+  "config.highlightChanges": "При обновлении в реальном времени ненадолго выделять изменившиеся абзацы и таблицы.",
+  "config.language": "Язык интерфейса. \"auto\" — язык VS Code, иначе английский."
+}

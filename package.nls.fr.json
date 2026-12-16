@@ -1,0 +1,9 @@
+{
+  "command.openInWord.title": "Ouvrir le document dans Word",
+  "command.category": "Word",
+  "customEditor.displayName": "Word Native Viewer",
+  "config.title": "Word Native Viewer",
+  "config.autoReload": "Réafficher le document en temps réel quand le fichier change sur le disque (par exemple enregistré par Word, un script ou un agent IA).",
+  "config.highlightChanges": "Pendant le rechargement en direct, surligner brièvement les paragraphes et tableaux modifiés.",
+  "config.language": "Langue de l’interface de la visionneuse. « auto » suit la langue de VS Code, sinon l’anglais."
+}

@@ -1,0 +1,9 @@
+{
+  "command.openInWord.title": "Word에서 문서 열기",
+  "command.category": "Word",
+  "customEditor.displayName": "Word Native Viewer",
+  "config.title": "Word Native Viewer",
+  "config.autoReload": "디스크의 파일이 변경되면(예: Word, 스크립트 또는 AI 에이전트가 저장) 문서를 실시간으로 다시 렌더링합니다.",
+  "config.highlightChanges": "실시간 새로 고침 중 변경된 단락과 표를 잠시 강조 표시합니다.",
+  "config.language": "뷰어 인터페이스 언어입니다. \"auto\"는 VS Code 표시 언어를 따르고 그 외에는 영어를 사용합니다."
+}

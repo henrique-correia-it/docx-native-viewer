@@ -14,34 +14,38 @@ SIZE = 256
 SS = 4  # supersampling factor for the PNG
 
 # Gradient = (x1, y1, x2, y2, [(offset, "#RRGGBB"), ...]) in objectBoundingBox units (like SVG)
-BG_GRADIENT = (0.12, 0.08, 0.88, 0.92, [(0.0, "#2FB36D"), (0.55, "#1D8A4E"), (1.0, "#0F5E32")])
+BG_GRADIENT = (0.12, 0.08, 0.88, 0.92, [(0.0, "#4A8BF0"), (0.55, "#2B66C9"), (1.0, "#173F8A")])
 CARD_GRADIENT = (0.0, 0.0, 0.0, 1.0, [(0.0, "#FFFFFF"), (1.0, "#F4F6FA")])
 
-CARD = (40, 76, 176, 128)  # x, y, w, h of the main sheet
+CARD = (62, 40, 132, 176)  # x, y, w, h of the page
 
-# Same composition as the PPT icon: stacked card, main card, title pill, content on the left, 3 bars on the right.
+# Same family as the PPT / Excel icons: stacked page, main page, heading, text lines, a small table.
 SPEC = [
     {"rect": (12, 12, 232, 232), "r": 54, "fill": BG_GRADIENT},
     {"rect": (14, 14, 228, 228), "r": 52, "fill": None, "stroke": ("#FFFFFF", 0.22, 2.5)},
-    {"rect": (54, 58, 164, 120), "r": 16, "fill": "#FFFFFF", "opacity": 0.24},
-    {"rect": CARD, "r": 16, "fill": CARD_GRADIENT, "shadow": ("#05341B", 0.34, 0, 8, 8)},
-    # title + subtitle
-    {"rect": (58, 94, 58, 10), "r": 5, "fill": "#1D8A4E"},
-    {"rect": (58, 112, 96, 6), "r": 3, "fill": "#CBD5E1"},
-    # table: header row, then body rows (3 columns)
-    {"rect": (58, 132, 20, 11), "r": 3.5, "fill": "#1D8A4E"},
-    {"rect": (82, 132, 20, 11), "r": 3.5, "fill": "#1D8A4E"},
-    {"rect": (106, 132, 20, 11), "r": 3.5, "fill": "#1D8A4E"},
-    {"rect": (58, 148, 20, 11), "r": 3.5, "fill": "#DCEFE3"},
-    {"rect": (82, 148, 20, 11), "r": 3.5, "fill": "#DCEFE3"},
-    {"rect": (106, 148, 20, 11), "r": 3.5, "fill": "#DCEFE3"},
-    {"rect": (58, 164, 20, 11), "r": 3.5, "fill": "#DCEFE3"},
-    {"rect": (82, 164, 20, 11), "r": 3.5, "fill": "#7FD1A0"},
-    {"rect": (106, 164, 20, 11), "r": 3.5, "fill": "#DCEFE3"},
-    # chart bars
-    {"rect": (138, 158, 16, 28), "r": 4, "fill": "#8AD7A9"},
-    {"rect": (160, 138, 16, 48), "r": 4, "fill": "#2FB36D"},
-    {"rect": (182, 118, 16, 68), "r": 4, "fill": "#1E3A5F"},
+    {"rect": (76, 50, 132, 176), "r": 14, "fill": "#FFFFFF", "opacity": 0.24},
+    {"rect": CARD, "r": 14, "fill": CARD_GRADIENT, "shadow": ("#0B2557", 0.34, 0, 8, 8)},
+    # heading
+    {"rect": (80, 62, 64, 11), "r": 5.5, "fill": "#2B66C9"},
+    # text lines (one justified block, one short last line)
+    {"rect": (80, 84, 96, 6), "r": 3, "fill": "#CBD5E1"},
+    {"rect": (80, 96, 96, 6), "r": 3, "fill": "#CBD5E1"},
+    {"rect": (80, 108, 96, 6), "r": 3, "fill": "#CBD5E1"},
+    {"rect": (80, 120, 58, 6), "r": 3, "fill": "#CBD5E1"},
+    # sub heading
+    {"rect": (80, 138, 44, 8), "r": 4, "fill": "#4A8BF0"},
+    # table
+    {"rect": (80, 156, 30, 10), "r": 3, "fill": "#2B66C9"},
+    {"rect": (113, 156, 30, 10), "r": 3, "fill": "#2B66C9"},
+    {"rect": (146, 156, 30, 10), "r": 3, "fill": "#2B66C9"},
+    {"rect": (80, 170, 30, 10), "r": 3, "fill": "#DCE7FB"},
+    {"rect": (113, 170, 30, 10), "r": 3, "fill": "#DCE7FB"},
+    {"rect": (146, 170, 30, 10), "r": 3, "fill": "#DCE7FB"},
+    {"rect": (80, 184, 30, 10), "r": 3, "fill": "#DCE7FB"},
+    {"rect": (113, 184, 30, 10), "r": 3, "fill": "#9DBEF5"},
+    {"rect": (146, 184, 30, 10), "r": 3, "fill": "#DCE7FB"},
+    # page fold accent
+    {"rect": (80, 202, 70, 6), "r": 3, "fill": "#CBD5E1"},
 ]
 
 
