@@ -84,6 +84,23 @@ test('page and column breaks split a paragraph into blocks', () => {
   assert.ok(m2.blocks[1].pb);
 });
 
+test('a break that ends a paragraph moves the next block, and breaks in table cells stay there', () => {
+  const brk = '<w:r><w:br w:type="page"/></w:r>';
+  const tbl = (inner) => `<w:tbl><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr><w:tc>${inner}</w:tc></w:tr></w:tbl>`;
+  // Paragraph ending with a page break, then a table: the table starts the new page
+  const m = render(makeDocx({ body: p(r('before') + brk) + tbl(p(r('cell'))) + p(r('after')) }));
+  assert.deepEqual(m.blocks.map((b) => [b.k, !!b.pb]), [['p', false], ['t', true], ['p', false]]);
+  // A break inside a cell does not leak into the body
+  const m2 = render(makeDocx({ body: tbl(p(r('cell') + brk)) + p(r('after')) }));
+  assert.equal(m2.blocks.length, 2);
+  assert.ok(!m2.blocks[1].pb);
+  // A paragraph that starts with a break keeps an (empty) line before the new page
+  const m3 = render(makeDocx({ body: p(brk + r('text')) }));
+  assert.equal(m3.blocks.length, 2);
+  assert.match(m3.blocks[0].h, /class="r [^"]*mk"/);
+  assert.ok(m3.blocks[1].pb);
+});
+
 test('tables: merged cells, grid spans and borders', () => {
   const cell = (t, tcPr = '') => `<w:tc>${tcPr ? `<w:tcPr>${tcPr}</w:tcPr>` : ''}${p(r(t))}</w:tc>`;
   const tbl = `<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="8" w:color="FF0000"/><w:insideH w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>

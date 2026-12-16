@@ -520,12 +520,20 @@
     if (relayoutTimer) clearTimeout(relayoutTimer);
     relayoutTimer = setTimeout(() => {
       relayoutTimer = null;
-      layoutDocument({ preserve, flash: false });
-    }, 30);
+      safeLayout({ preserve });
+    }, 80);
+  }
+
+  /** Layout that never leaves the loading screen up: a failure is shown with a retry button. */
+  function safeLayout(opts) {
+    return layoutDocument(opts).catch((err) => {
+      console.error(err);
+      if (!state.pages.length) showError(err && err.message ? err.message : String(err));
+    });
   }
 
   /** Builds the measuring DOM for the whole document, then paginates it and renders the pages. */
-  async function layoutDocument({ preserve = false, flash = false } = {}) {
+  async function layoutDocument({ preserve = false } = {}) {
     const model = state.model;
     if (!model) return;
     const seq = ++state.layoutSeq;
@@ -633,7 +641,7 @@
       if (touched) layoutTabs(el, tabStop);
     });
 
-    renderPages(pages, { model, blocks, blockEls, sections, geoms, secCounts, tabStop, flash });
+    renderPages(pages, { model, blocks, blockEls, sections, geoms, secCounts, tabStop });
     state.pages = pages;
     elMeasure.innerHTML = '';
 
@@ -1007,7 +1015,7 @@
 
   // ---------- Rendering ----------
 
-  function renderPages(pages, { model, blocks, blockEls, sections, geoms, secCounts, tabStop, flash }) {
+  function renderPages(pages, { model, blocks, blockEls, sections, geoms, secCounts, tabStop }) {
     const frag = document.createDocumentFragment();
     // Changed blocks keep flashing across re-layouts (e.g. when a late font arrives)
     const changed = performance.now() < state.flashUntil ? state.flashBlocks : new Set();
@@ -1552,8 +1560,8 @@
 
   // Fonts that finish loading late change the metrics: lay out again
   if (document.fonts && document.fonts.addEventListener) {
-    document.fonts.addEventListener('loadingdone', () => {
-      if (state.model) relayout(true);
+    document.fonts.addEventListener('loadingdone', (e) => {
+      if (state.model && e.fontfaces && e.fontfaces.length) relayout(true);
     });
   }
 
@@ -1591,7 +1599,7 @@
     state.hasMarkup = /class="r [^"]*\b(ins|del|cm)\b/.test(html) || msg.model.comments.length > 0;
     btnMarkup.classList.toggle('hidden', !state.hasMarkup);
     buildOutline();
-    layoutDocument({ preserve: !first, flash: !!msg.isLiveUpdate && !!msg.highlight }).then(() => releaseUnusedMedia(msg.mediaInUse));
+    safeLayout({ preserve: !first }).then(() => releaseUnusedMedia(msg.mediaInUse));
   }
 
   applyMarkupClasses();
