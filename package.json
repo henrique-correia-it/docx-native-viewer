@@ -35,9 +35,6 @@
     "Visualization",
     "Other"
   ],
-  "activationEvents": [
-    "onCustomEditor:docxNativeViewer.editor"
-  ],
   "main": "./extension.js",
   "scripts": {
     "test": "node --test test/*.test.js",
